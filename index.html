@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="ub-head" id="kepala" lang="id">
@@ -37,7 +37,7 @@
     <h2>Belum ada usulan di Google Sheet</h2>
     <ol>
       <li>Isi harga pada tab Harga Satuan. 53 item AO sudah disiapkan.</li>
-      <li>Isi pagu AO dan AI per unit pada tab Pagu 2027.</li>
+      <li>Isi pagu AO dan AI UP3 Jayapura pada tab Pagu 2027.</li>
       <li>Isi satu baris per pekerjaan pada tab Usulan. Kolom abu-abu terhitung sendiri.</li>
       <li>Kembali ke sini, lalu tekan Muat ulang data.</li>
     </ol>
@@ -47,7 +47,7 @@
   <div class="ub" id="isi">
     <section class="ub-fil" id="filter">
       <label>Jenis anggaran<select class="dash-select" id="f-jenis"><option value="">AO dan AI</option><option value="AO">AO, operasi</option><option value="AI">AI, investasi</option></select></label>
-      <label>Unit<select class="dash-select" id="f-unit" data-draw="unit-opsi" data-source="pagu"></select></label>
+      <label>Lokasi<select class="dash-select" id="f-ulp"><option value="">Semua lokasi</option><option>UP3 Jayapura</option><option>ULP Jayapura</option><option>ULP Abepura</option><option>ULP Sentani</option><option>ULP Arso</option><option>ULP Genyem</option><option>ULP Sarmi</option></select></label>
       <label>Prioritas<select class="dash-select" id="f-prioritas"><option value="">Semua</option><option value="P1">P1, tinggi</option><option value="P2">P2, sedang</option><option value="P3">P3, rendah</option></select></label>
       <label>Verifikasi UIW<select class="dash-select" id="f-verifikasi"><option value="">Semua</option><option>Belum Diverifikasi</option><option>Sesuai</option><option>Perlu Konfirmasi UP3</option><option>Revisi</option><option>Tidak Disetujui</option></select></label>
       <button class="ub-btn" id="reset" type="button">Hapus filter</button>
@@ -62,10 +62,10 @@
     </section>
 
     <section class="ub-two">
-      <div class="ub-card" id="c-unit" data-embeddable>
-        <h2>Usulan per unit terhadap pagu</h2>
-        <p class="ub-sub"><span class="ub-key"><i data-draw="w-ao"></i>AO</span><span class="ub-key"><i data-draw="w-ai"></i>AI</span><span class="ub-key"><i class="pg"></i>Pagu</span></p>
-        <div class="ub-ch" data-draw="g-unit" data-source="per_unit"></div>
+      <div class="ub-card" id="c-ulp" data-embeddable>
+        <h2>Usulan per ULP</h2>
+        <p class="ub-sub"><span class="ub-key"><i data-draw="w-ao"></i>AO</span><span class="ub-key"><i data-draw="w-ai"></i>AI</span>Pagu UP3 Jayapura: AO <span data-draw="pagu-ao" data-source="pagu_up3" data-field="pagu_ao" data-row="0">—</span>, AI <span data-draw="pagu-ai" data-source="pagu_up3" data-field="pagu_ai" data-row="0">—</span></p>
+        <div class="ub-ch" data-draw="g-ulp" data-source="per_ulp"></div>
       </div>
       <div class="ub-card" id="c-kat" data-embeddable>
         <h2>Usulan per kategori pekerjaan</h2>
@@ -92,7 +92,7 @@
       </div>
       <div class="ub-wide">
         <table class="ub-tb" data-source="terpilih" data-row-key="baris">
-          <thead><tr><th data-field="id">ID</th><th data-field="jenis">Jenis</th><th data-field="unit">Unit</th><th data-field="pekerjaan">Pekerjaan</th><th data-field="kategori">Kategori</th><th data-field="prioritas">Prioritas</th><th class="n" data-field="total">Total (Rp)</th><th data-field="verifikasi">Verifikasi</th><th data-field="kurang">Perlu dilengkapi</th></tr></thead>
+          <thead><tr><th data-field="id">ID</th><th data-field="jenis">Jenis</th><th data-field="ulp">Lokasi</th><th data-field="pekerjaan">Pekerjaan</th><th data-field="kategori">Kategori</th><th data-field="prioritas">Prioritas</th><th class="n" data-field="total">Total (Rp)</th><th data-field="verifikasi">Verifikasi</th><th data-field="kurang">Perlu dilengkapi</th></tr></thead>
           <tbody data-draw="tabel"></tbody>
         </table>
       </div>
@@ -102,6 +102,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
