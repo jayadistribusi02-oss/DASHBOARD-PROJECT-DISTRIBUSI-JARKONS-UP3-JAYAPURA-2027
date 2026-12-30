@@ -9,6 +9,7 @@ Dashboard usulan anggaran operasi (AO) dan investasi (AI) distribusi tahun 2027.
 | `index.html`, `style.css` | Halaman dan tampilan |
 | `app.js` | Hitungan, grafik, filter dan tabel |
 | `data.js` | Pembacaan Google Sheet |
+| `assets/` | Logo |
 | `config.js` | ID Google Sheet dan rentang data |
 
 ## Menayangkan di GitHub Pages

@@ -149,7 +149,7 @@ dash.draw('unit-opsi', (el) => {
   el.replaceChildren(new Option('Semua unit', ''), ...(p.status === 'ok' ? p.data : []).map((r) => new Option(r.unit)));
   el.value = dash.params().unit || '';
 });
-const root = document.querySelector('.ub');
+const root = document.querySelector('div.ub');
 const semua = (s, f) => root && root.querySelectorAll(s).forEach(f);
 for (const k of ['jenis', 'unit', 'prioritas', 'verifikasi']) semua('#f-' + k, (el) => el.addEventListener('change', () => dash.setParams({[k]: el.value})));
 semua('#reset', (b) => b.addEventListener('click', () => dash.resetParams()));
