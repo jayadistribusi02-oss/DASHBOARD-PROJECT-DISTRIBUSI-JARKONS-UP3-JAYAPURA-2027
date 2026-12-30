@@ -1,4 +1,4 @@
-# Dashboard Usulan Pekerjaan Distribusi AO dan AI 2027
+# Dashboard Project Distribusi 2027 UP3 Jayapura
 
 Dashboard usulan anggaran operasi (AO) dan investasi (AI) distribusi tahun 2027. Data dibaca langsung dari Google Sheet setiap kali halaman dibuka.
 
