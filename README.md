@@ -9,6 +9,7 @@ Dashboard usulan anggaran operasi (AO) dan investasi (AI) distribusi tahun 2027.
 | `index.html`, `style.css` | Halaman dan tampilan |
 | `app.js` | Hitungan, grafik, filter dan tabel |
 | `data.js` | Pembacaan Google Sheet |
+| `berkas.js` | Pembacaan berkas template .xlsx |
 | `assets/` | Logo |
 | `config.js` | ID Google Sheet dan rentang data |
 
@@ -29,6 +30,12 @@ Halaman ini hanya bisa membaca Google Sheet yang dibagikan sebagai **Siapa saja 
 3. Tekan **Muat ulang data** pada dashboard.
 
 Jangan mengubah nama atau susunan tab **Data Dashboard**.
+
+## Menu
+
+- **Usulan 2027**: pilih Usulan, Skenario, atau Optimasi (usulan dikurangi skenario).
+- **Baseline realisasi**: baseline dan realisasi AO dan AI sejak 2024, dari tab **Baseline Realisasi**.
+- **Tarik data**: tarik ulang dari Google Sheet, atau baca berkas template .xlsx. Berkas hanya dibaca di peramban dan tidak mengubah Google Sheet.
 
 ## Memakai Google Sheet lain
 

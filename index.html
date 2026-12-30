@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="ub-head" id="kepala" lang="id">
@@ -32,6 +32,12 @@
       <a class="ub-btn ub-main" href="https://docs.google.com/spreadsheets/d/1_5AnRwGUPoTBWYupisnStklH7-ubIlcFTKwwVwONJIM/edit" target="_blank" rel="noopener">Isi di Google Sheet</a>
     </div>
   </header>
+  <div class="ub-info" id="dari-berkas" hidden><span>Menampilkan data dari berkas <b id="nama-berkas"></b>. Hanya terlihat di perangkat ini.</span><button class="ub-btn" id="kembali" type="button">Kembali ke Google Sheet</button></div>
+  <nav class="ub-nav" role="tablist" aria-label="Menu dashboard">
+    <button type="button" role="tab" data-menu="usulan" aria-selected="true">Usulan 2027</button>
+    <button type="button" role="tab" data-menu="baseline" aria-selected="false">Baseline realisasi</button>
+    <button type="button" role="tab" data-menu="tarik" aria-selected="false">Tarik data</button>
+  </nav>
 
   <section class="ub-card ub-empty" id="kosong" hidden>
     <h2>Belum ada usulan di Google Sheet</h2>
@@ -45,6 +51,10 @@
   <p class="ub-no" id="gagal" hidden>Data Google Sheet gagal dimuat. Pastikan akses Google Sheet disetel "Siapa saja yang memiliki link: Pelihat" dan tab Data Dashboard masih ada.</p>
 
   <div class="ub" id="isi">
+    <section class="ub-mode" id="mode">
+      <div class="ub-seg" role="group" aria-label="Nilai yang ditampilkan"><button type="button" data-nilai="" aria-pressed="true">Usulan</button><button type="button" data-nilai="skenario" aria-pressed="false">Skenario</button><button type="button" data-nilai="optimasi" aria-pressed="false">Optimasi</button></div>
+      <p data-draw="arti">Seluruh nilai yang diusulkan.</p>
+    </section>
     <section class="ub-fil" id="filter">
       <label>Jenis anggaran<select class="dash-select" id="f-jenis"><option value="">AO dan AI</option><option value="AO">AO, operasi</option><option value="AI">AI, investasi</option></select></label>
       <label>Lokasi<select class="dash-select" id="f-ulp"><option value="">Semua lokasi</option><option>UP3 Jayapura</option><option>ULP Jayapura</option><option>ULP Abepura</option><option>ULP Sentani</option><option>ULP Arso</option><option>ULP Genyem</option><option>ULP Sarmi</option></select></label>
@@ -54,21 +64,22 @@
     </section>
 
     <section class="ub-kpi" id="ringkasan">
-      <div class="ub-card" id="k-ao" data-embeddable><span>Usulan AO</span><strong data-draw="ao" data-source="ringkas" data-field="ao" data-row="0">—</strong><span><span data-draw="n-ao" data-source="ringkas" data-field="n_ao" data-row="0">—</span> pekerjaan</span></div>
-      <div class="ub-card" id="k-ai" data-embeddable><span>Usulan AI</span><strong data-draw="ai" data-source="ringkas" data-field="ai" data-row="0">—</strong><span><span data-draw="n-ai" data-source="ringkas" data-field="n_ai" data-row="0">—</span> pekerjaan</span></div>
+      <div class="ub-card" id="k-ao" data-embeddable><span><span data-draw="mode-1">Usulan</span> AO</span><strong data-draw="ao" data-source="ringkas" data-field="ao" data-row="0">—</strong><span><span data-draw="n-ao" data-source="ringkas" data-field="n_ao" data-row="0">—</span> pekerjaan</span></div>
+      <div class="ub-card" id="k-ai" data-embeddable><span><span data-draw="mode-2">Usulan</span> AI</span><strong data-draw="ai" data-source="ringkas" data-field="ai" data-row="0">—</strong><span><span data-draw="n-ai" data-source="ringkas" data-field="n_ai" data-row="0">—</span> pekerjaan</span></div>
       <div class="ub-card" id="k-sk" data-embeddable><span>Nilai skenario</span><strong data-draw="sk" data-source="ringkas" data-field="skenario" data-row="0">—</strong><span>Porsi usulan yang masuk skenario</span></div>
-      <div class="ub-card" id="k-p1" data-embeddable><span>Prioritas P1</span><strong data-draw="p1" data-source="ringkas" data-field="p1" data-row="0">—</strong><span>Usulan prioritas tinggi</span></div>
+      <div class="ub-card" id="k-op" data-embeddable><span>Nilai optimasi</span><strong data-draw="op" data-source="ringkas" data-field="optimasi" data-row="0">—</strong><span>Usulan dikurangi skenario</span></div>
+      <div class="ub-card" id="k-p1" data-embeddable><span>Prioritas P1</span><strong data-draw="p1" data-source="ringkas" data-field="p1" data-row="0">—</strong><span><span data-draw="mode-3">Usulan</span> prioritas tinggi</span></div>
       <div class="ub-card" id="k-lk" data-embeddable><span>Data lengkap</span><strong data-draw="lk" data-source="ringkas" data-field="persen_lengkap" data-row="0">—</strong><span>Dari seluruh usulan terpilih</span></div>
     </section>
 
     <section class="ub-two">
       <div class="ub-card" id="c-ulp" data-embeddable>
-        <h2>Usulan per ULP</h2>
+        <h2><span data-draw="mode-4">Usulan</span> per ULP</h2>
         <p class="ub-sub"><span class="ub-key"><i data-draw="w-ao"></i>AO</span><span class="ub-key"><i data-draw="w-ai"></i>AI</span>Pagu UP3 Jayapura: AO <span data-draw="pagu-ao" data-source="pagu_up3" data-field="pagu_ao" data-row="0">—</span>, AI <span data-draw="pagu-ai" data-source="pagu_up3" data-field="pagu_ai" data-row="0">—</span></p>
         <div class="ub-ch" data-draw="g-ulp" data-source="per_ulp"></div>
       </div>
       <div class="ub-card" id="c-kat" data-embeddable>
-        <h2>Usulan per kategori pekerjaan</h2>
+        <h2><span data-draw="mode-5">Usulan</span> per kategori pekerjaan</h2>
         <p class="ub-sub">Diurutkan dari nilai terbesar</p>
         <div class="ub-ch" data-draw="g-kat" data-source="per_kategori"></div>
       </div>
@@ -87,21 +98,43 @@
 
     <section class="ub-card" id="c-daftar">
       <div class="ub-bar">
-        <div><h2>Daftar usulan</h2><p class="ub-sub" style="margin:0">Menampilkan <span data-draw="tampil">—</span> usulan, nilai terbesar lebih dulu</p></div>
+        <div><h2>Daftar usulan</h2><p class="ub-sub" style="margin:0">Menampilkan <span data-draw="tampil">—</span> pekerjaan, nilai terbesar lebih dulu</p></div>
         <input class="ub-in" id="cari" type="search" placeholder="Cari ID, pekerjaan, lokasi" aria-label="Cari usulan">
       </div>
       <div class="ub-wide">
         <table class="ub-tb" data-source="terpilih" data-row-key="baris">
-          <thead><tr><th data-field="id">ID</th><th data-field="jenis">Jenis</th><th data-field="ulp">Lokasi</th><th data-field="pekerjaan">Pekerjaan</th><th data-field="kategori">Kategori</th><th data-field="prioritas">Prioritas</th><th class="n" data-field="total">Total (Rp)</th><th data-field="verifikasi">Verifikasi</th><th data-field="kurang">Perlu dilengkapi</th></tr></thead>
+          <thead><tr><th data-field="id">ID</th><th data-field="jenis">Jenis</th><th data-field="ulp">Lokasi</th><th data-field="pekerjaan">Pekerjaan</th><th data-field="kategori">Kategori</th><th data-field="prioritas">Prioritas</th><th class="n" data-field="nilai"><span data-draw="mode-6">Usulan</span> (Rp)</th><th data-field="verifikasi">Verifikasi</th><th data-field="kurang">Perlu dilengkapi</th></tr></thead>
           <tbody data-draw="tabel"></tbody>
         </table>
       </div>
     </section>
   </div>
+
+  <div class="ub" id="baseline" hidden>
+    <section class="ub-two">
+      <div class="ub-card" id="c-blao" data-embeddable><h2>AO, baseline dan realisasi</h2><p class="ub-sub"><span class="ub-key"><i data-draw="w-bl1"></i>Baseline</span><span class="ub-key"><i data-draw="w-ao3"></i>Realisasi, dan rencana 2027</span></p><div class="ub-ch" data-draw="g-blao" data-source="baseline_ao"></div></div>
+      <div class="ub-card" id="c-blai" data-embeddable><h2>AI, penetapan dan realisasi</h2><p class="ub-sub"><span class="ub-key"><i data-draw="w-bl2"></i>Penetapan</span><span class="ub-key"><i data-draw="w-ai3"></i>Realisasi (terbayar), dan rencana 2027</span></p><div class="ub-ch" data-draw="g-blai" data-source="baseline_ai"></div></div>
+    </section>
+    <section class="ub-card" id="c-bltab">
+      <h2>Rincian per tahun</h2><p class="ub-sub">UP3 Jayapura. Angka diisi pada tab Baseline Realisasi di template.</p>
+      <div class="ub-wide"><table class="ub-tb s" data-source="baseline_semua" data-row-key="kunci"><thead><tr><th data-field="tahun">Tahun</th><th data-field="jenis">Jenis</th><th class="n" data-field="baseline">Baseline / penetapan (Rp)</th><th class="n" data-field="terkontrak">Terkontrak (Rp)</th><th class="n" data-field="realisasi">Realisasi (Rp)</th><th class="n" data-field="persen">Realisasi / baseline</th><th data-field="keterangan">Keterangan</th></tr></thead><tbody data-draw="t-bl"></tbody></table></div>
+    </section>
+  </div>
+
+  <div class="ub" id="tarik" hidden>
+    <section class="ub-two">
+      <div class="ub-card" id="c-sheet"><h2>Dari Google Sheet</h2><p class="ub-sub">Dashboard membaca template pengisian online.</p>
+        <ul class="ub-list"><li><span>Usulan</span><b data-draw="s-usulan">—</b></li><li><span>Pagu 2027</span><b data-draw="s-pagu">—</b></li><li><span>Baseline Realisasi</span><b data-draw="s-baseline">—</b></li></ul>
+        <div class="ub-act"><button class="ub-btn ub-main" id="tarik-sheet" type="button">Tarik data terbaru</button><a class="ub-btn" href="https://docs.google.com/spreadsheets/d/1_5AnRwGUPoTBWYupisnStklH7-ubIlcFTKwwVwONJIM/edit" target="_blank" rel="noopener">Buka template</a></div></div>
+      <div class="ub-card" id="c-berkas" hidden><h2>Dari berkas template (.xlsx)</h2><p class="ub-sub">Untuk template yang diisi di Excel. Berkas dibaca di perangkat ini saja, tidak diunggah, dan tidak mengubah Google Sheet.</p>
+        <input class="ub-file" id="berkas" type="file" accept=".xlsx" aria-label="Pilih berkas template"><p class="ub-pesan" id="hasil" role="status">Pilih berkas hasil unduhan template pengisian.</p></div>
+    </section>
+  </div>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="config.js"></script>
-<script src="data.js"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=6"></script>
+<script src="berkas.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

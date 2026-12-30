@@ -17,50 +17,74 @@ dash.loader('pagu', {description: 'Membaca pagu per unit dan mengubahnya menjadi
   const n = (x) => Number(String(x ?? '').replace(',', '.')) || 0;
   return {columns: ['unit', 'pagu_ao', 'pagu_ai'], rows: v.slice(1).filter((r) => r[0]).map((r) => ({unit: r[0], pagu_ao: n(r[1]), pagu_ai: n(r[2])}))};
 }});
-dash.calc('terpilih', {title: 'Usulan sesuai filter', description: 'Baris usulan setelah filter jenis, lokasi, prioritas dan verifikasi.', inputs: ['usulan'], fn: (usulan) => {
+dash.loader('baseline', {description: 'Membaca baseline dan realisasi AO dan AI per tahun.', fn: ({answer}) => {
+  const v = (answer && (answer.values || (answer.content && answer.content.values))) || [];
+  if ((v[0] || [])[0] !== 'bl_tahun') throw new Error('Kolom baseline pada tab Data Dashboard berubah.');
+  const n = (x) => Number(String(x ?? '').replace(',', '.')) || 0;
+  return {columns: ['tahun', 'jenis', 'baseline', 'terkontrak', 'realisasi', 'keterangan'], rows: v.slice(1).filter((r) => n(r[0]) && r[1]).map((r) => ({tahun: n(r[0]), jenis: r[1], baseline: n(r[2]), terkontrak: n(r[3]), realisasi: n(r[4]), keterangan: r[5] || ''}))};
+}});
+const MODE = {'': ['Usulan', 'Seluruh nilai yang diusulkan.'], skenario: ['Skenario', 'Bagian usulan yang masuk skenario, sesuai kolom Skenario (%).'], optimasi: ['Optimasi', 'Usulan dikurangi skenario, yaitu nilai yang belum masuk skenario.']};
+const mode = () => MODE[dash.params().nilai] ? dash.params().nilai || '' : '';
+const isi = (r, m) => m === 'skenario' ? r.skenario : m === 'optimasi' ? r.total - r.skenario : r.total;
+dash.calc('dasar', {title: 'Usulan sesuai filter', description: 'Baris usulan setelah filter jenis, lokasi, prioritas dan verifikasi.', inputs: ['usulan'], fn: (usulan) => {
   const p = dash.params();
   return usulan.filter((r) => ['jenis', 'ulp', 'prioritas', 'verifikasi'].every((k) => !p[k] || r[k] === p[k]));
 }});
-dash.calc('ringkas', {title: 'Ringkasan usulan', description: 'Jumlah dan nilai usulan sesuai filter.', inputs: ['terpilih'], fn: (rows) => {
-  const s = (f, k) => rows.filter(f).reduce((a, r) => a + r[k], 0);
-  const jumlah = rows.length, lengkap = rows.filter((r) => r.status === 'Lengkap').length;
-  return [{jumlah, total: s(() => true, 'total'), ao: s((r) => r.jenis === 'AO', 'total'), ai: s((r) => r.jenis === 'AI', 'total'),
+dash.calc('terpilih', {title: 'Usulan sesuai pilihan nilai', description: 'Baris sesuai filter dengan nilai usulan, skenario atau optimasi. Pada skenario dan optimasi, baris bernilai nol tidak ikut.', inputs: ['dasar'], fn: (rows) => {
+  const m = mode();
+  return rows.map((r) => ({...r, nilai: isi(r, m)})).filter((r) => !m || r.nilai > 0);
+}});
+dash.calc('ringkas', {title: 'Ringkasan', description: 'Jumlah dan nilai sesuai filter dan pilihan nilai.', inputs: ['dasar', 'terpilih'], fn: (semuaBaris, rows) => {
+  const s = (x, f, k) => x.filter(f).reduce((a, r) => a + r[k], 0), ya = () => true;
+  const jumlah = semuaBaris.length, lengkap = semuaBaris.filter((r) => r.status === 'Lengkap').length, total = s(semuaBaris, ya, 'total'), skenario = s(semuaBaris, ya, 'skenario');
+  return [{jumlah, total, ao: s(rows, (r) => r.jenis === 'AO', 'nilai'), ai: s(rows, (r) => r.jenis === 'AI', 'nilai'),
     n_ao: rows.filter((r) => r.jenis === 'AO').length, n_ai: rows.filter((r) => r.jenis === 'AI').length,
-    skenario: s(() => true, 'skenario'), p1: s((r) => r.prioritas === 'P1', 'total'), belum: jumlah - lengkap, persen_lengkap: jumlah ? lengkap / jumlah * 100 : 0}];
+    skenario, optimasi: total - skenario, p1: s(rows, (r) => r.prioritas === 'P1', 'nilai'), belum: jumlah - lengkap, persen_lengkap: jumlah ? lengkap / jumlah * 100 : 0}];
 }});
 dash.calc('per_ulp', {title: 'Usulan per lokasi', description: 'Nilai usulan AO dan AI di UP3 Jayapura dan setiap ULP. Lokasi lain muncul hanya bila ada usulannya.', inputs: ['terpilih'], fn: (rows) => {
   const p = dash.params(), nama = (r) => r.ulp || 'Lokasi belum diisi';
   const daftar = ['UP3 Jayapura', 'ULP Jayapura', 'ULP Abepura', 'ULP Sentani', 'ULP Arso', 'ULP Genyem', 'ULP Sarmi'];
   rows.forEach((r) => { if (!daftar.includes(nama(r))) daftar.push(nama(r)); });
   return daftar.filter((u) => !p.ulp || u === p.ulp).map((u) => {
-    const x = rows.filter((r) => nama(r) === u), s = (j) => x.filter((r) => r.jenis === j).reduce((a, r) => a + r.total, 0);
+    const x = rows.filter((r) => nama(r) === u), s = (j) => x.filter((r) => r.jenis === j).reduce((a, r) => a + r.nilai, 0);
     return {ulp: u, ao: s('AO'), ai: s('AI'), total: s('AO') + s('AI'), n_ao: x.filter((r) => r.jenis === 'AO').length, jumlah: x.length};
   });
 }});
 dash.calc('pagu_up3', {title: 'Pagu UP3 Jayapura', description: 'Pagu AO dan AI untuk seluruh UP3 Jayapura, dari tab Pagu 2027.', inputs: ['pagu'], fn: (pagu) => pagu.filter((g) => g.unit === 'UP3 Jayapura')});
 dash.calc('per_kategori', {title: 'Usulan per kategori', description: 'Nilai dan jumlah usulan per kategori pekerjaan.', inputs: ['terpilih'], fn: (rows) => {
   const m = new Map();
-  rows.forEach((r) => { const k = r.kategori || 'Kategori belum diisi', c = m.get(k) || {kategori: k, jenis: r.jenis, total: 0, jumlah: 0}; c.total += r.total; c.jumlah++; m.set(k, c); });
+  rows.forEach((r) => { const k = r.kategori || 'Kategori belum diisi', c = m.get(k) || {kategori: k, jenis: r.jenis, total: 0, jumlah: 0}; c.total += r.nilai; c.jumlah++; m.set(k, c); });
   return [...m.values()].sort((a, b) => b.total - a.total);
 }});
-dash.calc('per_bulan', {title: 'Prognosa bayar per bulan', description: 'Penjumlahan prognosa bayar semua usulan sesuai filter.', inputs: ['terpilih'], fn: (rows) =>
+dash.calc('per_bulan', {title: 'Prognosa bayar per bulan', description: 'Penjumlahan prognosa bayar semua usulan sesuai filter.', inputs: ['dasar'], fn: (rows) =>
   ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].map((bulan, i) => {
     const k = 'm' + String(i + 1).padStart(2, '0'), s = (j) => rows.filter((r) => r.jenis === j).reduce((a, r) => a + r[k], 0);
     return {bulan, ao: s('AO'), ai: s('AI'), total: s('AO') + s('AI')};
   })});
 dash.calc('per_prioritas', {title: 'Usulan per prioritas', description: 'Nilai dan jumlah usulan per prioritas.', inputs: ['terpilih'], fn: (rows) =>
-  ['P1', 'P2', 'P3', ''].map((p) => { const x = rows.filter((r) => (r.prioritas || '') === p); return {prioritas: p || 'Belum diisi', total: x.reduce((a, r) => a + r.total, 0), jumlah: x.length}; }).filter((r) => r.prioritas !== 'Belum diisi' || r.jumlah)});
+  ['P1', 'P2', 'P3', ''].map((p) => { const x = rows.filter((r) => (r.prioritas || '') === p); return {prioritas: p || 'Belum diisi', total: x.reduce((a, r) => a + r.nilai, 0), jumlah: x.length}; }).filter((r) => r.prioritas !== 'Belum diisi' || r.jumlah)});
 dash.calc('per_verifikasi', {title: 'Usulan per status verifikasi', description: 'Nilai dan jumlah usulan per status verifikasi UIW.', inputs: ['terpilih'], fn: (rows) =>
-  ['Belum Diverifikasi', 'Sesuai', 'Perlu Konfirmasi UP3', 'Revisi', 'Tidak Disetujui'].map((s) => { const x = rows.filter((r) => r.verifikasi === s); return {verifikasi: s, total: x.reduce((a, r) => a + r.total, 0), jumlah: x.length}; })});
+  ['Belum Diverifikasi', 'Sesuai', 'Perlu Konfirmasi UP3', 'Revisi', 'Tidak Disetujui'].map((s) => { const x = rows.filter((r) => r.verifikasi === s); return {verifikasi: s, total: x.reduce((a, r) => a + r.nilai, 0), jumlah: x.length}; })});
+
+dash.calc('baseline_semua', {title: 'Baseline dan realisasi per tahun', description: 'Isi tab Baseline Realisasi, urut jenis lalu tahun.', inputs: ['baseline'], fn: (rows) =>
+  rows.map((r) => ({...r, kunci: r.jenis + r.tahun, persen: r.baseline && r.realisasi ? r.realisasi / r.baseline * 100 : null})).sort((a, b) => b.jenis.localeCompare(a.jenis) || a.tahun - b.tahun)});
+for (const [nama, j] of [['baseline_ao', 'AO'], ['baseline_ai', 'AI']])
+  dash.calc(nama, {title: `Baseline ${j} dan rencana 2027`, description: `Baseline dan realisasi ${j} per tahun, ditambah pagu, usulan dan skenario 2027 tanpa filter.`, inputs: ['baseline_semua', 'usulan', 'pagu'], fn: (bl, usulan, pagu) => {
+    const g = pagu.find((x) => x.unit === 'UP3 Jayapura') || {}, u = usulan.filter((r) => r.jenis === j), s = (k) => u.reduce((a, r) => a + r[k], 0), awal = j === 'AO' ? 'baseline' : 'penetapan';
+    return [...bl.filter((r) => r.jenis === j).flatMap((r) => [{label: `${r.tahun} ${awal}`, nilai: r.baseline, dasar: true}, {label: `${r.tahun} realisasi`, nilai: r.realisasi, dasar: false}]),
+      {label: '2027 pagu', nilai: j === 'AO' ? g.pagu_ao || 0 : g.pagu_ai || 0, dasar: true}, {label: '2027 usulan', nilai: s('total'), dasar: false}, {label: '2027 skenario', nilai: s('skenario'), dasar: false}];
+  }});
 
 const id = (n, d = 0) => new Intl.NumberFormat('id-ID', {maximumFractionDigits: d}).format(n);
 const rp = (n) => { const a = Math.abs(n); return a >= 1e12 ? 'Rp' + id(n / 1e12, 2) + ' triliun' : a >= 1e9 ? 'Rp' + id(n / 1e9, 2) + ' miliar' : a >= 1e6 ? 'Rp' + id(n / 1e6, 1) + ' juta' : 'Rp' + id(n); };
 const rs = (n) => n === 0 ? '0' : rp(n).replace('Rp', '').replace(' triliun', ' T').replace(' miliar', ' M').replace(' juta', ' jt');
-const AO = dash.colors[0], AI = dash.colors[1];
+const AO = dash.colors[0], AI = dash.colors[1], ABU = 'var(--cds-chart-muted, #8a8a85)';
+for (let i = 1; i < 7; i++) dash.draw('mode-' + i, (el) => { el.textContent = MODE[mode()][0]; });
+dash.draw('arti', (el) => { el.textContent = MODE[mode()][1]; });
 
-for (const [name, key, f] of [['jml','jumlah',id],['tot','total',rp],['blm','belum',id],['ao','ao',rp],['ai','ai',rp],['n-ao','n_ao',id],['n-ai','n_ai',id],['sk','skenario',rp],['p1','p1',rp],['lk','persen_lengkap',(x) => id(x) + '%']])
+for (const [name, key, f] of [['jml','jumlah',id],['tot','total',rp],['blm','belum',id],['ao','ao',rp],['ai','ai',rp],['n-ao','n_ao',id],['n-ai','n_ai',id],['sk','skenario',rp],['op','optimasi',rp],['p1','p1',rp],['lk','persen_lengkap',(x) => id(x) + '%']])
   dash.draw(name, (el) => { const r = dash.data('ringkas'); el.textContent = r.status === 'ok' && r.data[0] ? f(r.data[0][key]) : '—'; });
-for (const [n, c] of [['w-ao', AO], ['w-ao2', AO], ['w-ai', AI], ['w-ai2', AI]]) dash.draw(n, (el) => { el.style.background = c; });
+for (const [n, c] of [['w-ao', AO], ['w-ao2', AO], ['w-ai', AI], ['w-ai2', AI], ['w-ao3', AO], ['w-ai3', AI], ['w-bl1', ABU], ['w-bl2', ABU]]) dash.draw(n, (el) => { el.style.background = c; });
 
 function siap(el, src) {
   el.replaceChildren();
@@ -81,20 +105,20 @@ function batang(el, rows, max, make) {
   const t = tip(el);
   rows.forEach((r) => {
     const m = make(r), row = document.createElement('div'), a = document.createElement('span'), tr = document.createElement('div'), b = document.createElement('span');
-    row.className = 'ub-r'; tr.className = 'ub-t'; a.textContent = m.label; b.textContent = rs(m.nilai);
+    row.className = 'ub-r'; tr.className = 'ub-t'; a.textContent = m.label; b.textContent = m.teks || rs(m.nilai);
     let x = 0;
     m.seg.forEach(([v, c]) => { if (v > 0) { const i = document.createElement('i'); i.style.cssText = `left:${x / max * 100}%;width:${v / max * 100}%`; i.style.background = c; tr.append(i); x += v; } });
     row.append(a, tr, b); el.append(row); t.on(row, m.tip);
   });
 }
 const kosong = (rows) => !rows.some((r) => r.jumlah);
-const tanpa = 'Tidak ada usulan untuk filter ini.';
+const tanpa = 'Tidak ada data untuk pilihan ini.';
 
 dash.draw('g-ulp', (el) => {
   const rows = siap(el, 'per_ulp'); if (!rows) return;
   if (kosong(rows)) return pesan(el, tanpa);
   batang(el, rows, Math.max(1, ...rows.map((r) => r.total)), (r) => ({label: r.ulp, nilai: r.total, seg: [[r.ao, AO], [r.ai, AI]],
-    tip: `${r.ulp}, ${id(r.jumlah)} usulan\nAO ${rp(r.ao)} (${id(r.n_ao)})\nAI ${rp(r.ai)} (${id(r.jumlah - r.n_ao)})`}));
+    tip: `${r.ulp}, ${id(r.jumlah)} pekerjaan\nAO ${rp(r.ao)} (${id(r.n_ao)})\nAI ${rp(r.ai)} (${id(r.jumlah - r.n_ao)})`}));
 });
 for (const [d, k] of [['pagu-ao', 'pagu_ao'], ['pagu-ai', 'pagu_ai']])
   dash.draw(d, (el) => { const g = dash.data('pagu_up3'); el.textContent = g.status !== 'ok' ? '—' : g.data[0] && g.data[0][k] ? rp(g.data[0][k]) : 'belum diisi'; });
@@ -107,7 +131,7 @@ for (const [d, s, k] of [['g-pri', 'per_prioritas', 'prioritas'], ['g-ver', 'per
   dash.draw(d, (el) => {
     const rows = siap(el, s); if (!rows) return;
     if (kosong(rows)) return pesan(el, tanpa);
-    batang(el, rows, Math.max(1, ...rows.map((r) => r.total)), (r) => ({label: `${r[k]} (${id(r.jumlah)})`, nilai: r.total, seg: [[r.total, 'var(--cds-chart-muted, #8a8a85)']], tip: `${r[k]}\n${id(r.jumlah)} usulan\n${rp(r.total)}`}));
+    batang(el, rows, Math.max(1, ...rows.map((r) => r.total)), (r) => ({label: `${r[k]} (${id(r.jumlah)})`, nilai: r.total, seg: [[r.total, ABU]], tip: `${r[k]}\n${id(r.jumlah)} usulan\n${rp(r.total)}`}));
   });
 dash.draw('g-bulan', (el) => {
   const rows = siap(el, 'per_bulan'); if (!rows) return;
@@ -130,31 +154,75 @@ dash.draw('g-bulan', (el) => {
   });
 });
 
+for (const [d, k, warna] of [['g-blao', 'baseline_ao', AO], ['g-blai', 'baseline_ai', AI]])
+  dash.draw(d, (el) => {
+    const rows = siap(el, k); if (!rows) return;
+    batang(el, rows, Math.max(1, ...rows.map((r) => r.nilai)), (r) => ({label: r.label, nilai: r.nilai, teks: r.nilai ? '' : 'belum diisi', seg: [[r.nilai, r.dasar ? ABU : warna]], tip: `${r.label}\n${r.nilai ? rp(r.nilai) : 'Belum diisi'}`}));
+  });
+dash.draw('t-bl', (el) => {
+  el.replaceChildren();
+  const b = dash.data('baseline_semua'); if (b.status !== 'ok') return;
+  if (!b.data.length) { const c = el.insertRow().insertCell(); c.colSpan = 7; c.textContent = 'Tab Baseline Realisasi masih kosong.'; return; }
+  b.data.forEach((r) => {
+    const tr = el.insertRow(); tr.dataset.key = r.kunci;
+    [r.tahun, r.jenis, r.baseline ? id(r.baseline) : 'belum diisi', r.terkontrak ? id(r.terkontrak) : '–', r.realisasi ? id(r.realisasi) : 'belum diisi', r.persen === null ? '–' : id(r.persen, 1) + '%', r.keterangan].forEach((v, i) => { const c = tr.insertCell(); c.textContent = v; if (i > 1 && i < 6) c.className = v === 'belum diisi' ? 'n w' : 'n'; });
+  });
+});
+for (const [d, k, satuan] of [['s-usulan', 'usulan', 'pekerjaan'], ['s-pagu', 'pagu', 'unit'], ['s-baseline', 'baseline', 'baris']])
+  dash.draw(d, (el) => { const r = dash.data(k); el.textContent = r.status === 'ok' ? `${id(r.data.length)} ${satuan}` : r.status === 'error' ? 'gagal dimuat' : 'sedang dimuat'; });
+
 let cari = '';
-const cocok = () => dash.data('terpilih').data.filter((r) => !cari || [r.id, r.pekerjaan, r.lokasi, r.ulp, r.prk].join(' ').toLowerCase().includes(cari)).slice().sort((a, b) => b.total - a.total);
+const cocok = () => dash.data('terpilih').data.filter((r) => !cari || [r.id, r.pekerjaan, r.lokasi, r.ulp, r.prk].join(' ').toLowerCase().includes(cari)).slice().sort((a, b) => b.nilai - a.nilai);
 const BATAS = 200;
 dash.draw('tampil', (el) => { if (dash.data('terpilih').status !== 'ok') { el.textContent = '—'; return; } const n = cocok().length; el.textContent = n > BATAS ? `${BATAS} dari ${id(n)}` : id(n); });
 dash.draw('tabel', (el) => {
   el.replaceChildren();
   if (dash.data('terpilih').status !== 'ok') return;
   const rows = cocok();
-  if (!rows.length) { const c = el.insertRow().insertCell(); c.colSpan = 9; c.textContent = 'Tidak ada usulan yang cocok.'; return; }
+  if (!rows.length) { const c = el.insertRow().insertCell(); c.colSpan = 9; c.textContent = 'Tidak ada pekerjaan yang cocok.'; return; }
   rows.slice(0, BATAS).forEach((r) => {
     const tr = el.insertRow(); tr.dataset.key = String(r.baris);
-    [r.id, r.jenis, r.ulp, r.pekerjaan, r.kategori, r.prioritas, id(r.total), r.verifikasi, r.kurang].forEach((v, i) => { const c = tr.insertCell(); c.textContent = v; if (i === 6) c.className = 'n'; if (i === 8) c.className = 'w'; });
+    [r.id, r.jenis, r.ulp, r.pekerjaan, r.kategori, r.prioritas, id(r.nilai), r.verifikasi, r.kurang].forEach((v, i) => { const c = tr.insertCell(); c.textContent = v; if (i === 6) c.className = 'n'; if (i === 8) c.className = 'w'; });
   });
 });
 const root = document.querySelector('div.ub');
 const semua = (s, f) => root && root.querySelectorAll(s).forEach(f);
 for (const k of ['jenis', 'ulp', 'prioritas', 'verifikasi']) semua('#f-' + k, (el) => el.addEventListener('change', () => dash.setParams({[k]: el.value})));
-semua('#reset', (b) => b.addEventListener('click', () => dash.resetParams()));
-semua('#muat', (b) => b.addEventListener('click', () => { dash.refresh('usulan'); dash.refresh('pagu'); }));
+semua('[data-nilai]', (b) => b.addEventListener('click', () => dash.setParams({nilai: b.dataset.nilai})));
+semua('#reset', (b) => b.addEventListener('click', () => dash.setParams({jenis: '', ulp: '', prioritas: '', verifikasi: ''})));
+semua('#muat, #tarik-sheet', (b) => b.addEventListener('click', () => ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
+let menu = 'usulan';
+function tampil() {
+  const u = dash.data('usulan'), nol = u.status === 'ok' && !u.data.length, di = menu === 'usulan';
+  semua('#kosong', (e) => { e.hidden = !di || !nol; });
+  semua('#gagal', (e) => { e.hidden = !di || u.status !== 'error'; });
+  semua('#isi', (e) => { e.hidden = !di || nol || u.status === 'error'; });
+  semua('#baseline', (e) => { e.hidden = menu !== 'baseline'; });
+  semua('#tarik', (e) => { e.hidden = menu !== 'tarik'; });
+  semua('[data-menu]', (b) => b.setAttribute('aria-selected', String(b.dataset.menu === menu)));
+}
+semua('[data-menu]', (b) => b.addEventListener('click', () => {
+  menu = b.dataset.menu; tampil();
+  semua(menu === 'usulan' ? '#isi [data-draw]' : `#${menu} [data-draw]`, (e) => dash.draw(e.dataset.draw));
+}));
+semua('#kembali', (b) => b.addEventListener('click', () => ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
+if (dash.pakaiBerkas) {
+  semua('#c-berkas', (e) => { e.hidden = false; });
+  semua('#berkas', (i) => i.addEventListener('change', async () => {
+    const f = i.files[0]; if (!f) return;
+    const h = document.getElementById('hasil'); h.textContent = 'Membaca berkas…';
+    try { await dash.pakaiBerkas(f); const n = dash.data('usulan').data.length; h.textContent = `Berhasil. ${id(n)} pekerjaan dibaca dari ${f.name}. Buka menu Usulan 2027 untuk melihatnya.`; }
+    catch (e) { h.textContent = e.message; }
+    i.value = '';
+  }));
+}
 semua('#cari', (i) => i.addEventListener('input', () => { cari = i.value.trim().toLowerCase(); dash.draw('tabel'); dash.draw('tampil'); }));
 dash.onData(() => {
-  const u = dash.data('usulan'), nol = u.status === 'ok' && !u.data.length, p = dash.params();
-  semua('#kosong', (e) => { e.hidden = !nol; });
-  semua('#gagal', (e) => { e.hidden = u.status !== 'error'; });
-  semua('#isi', (e) => { e.hidden = nol || u.status === 'error'; });
+  const p = dash.params(), berkas = dash.berkas ? dash.berkas() : '';
+  tampil();
+  semua('#dari-berkas', (e) => { e.hidden = !berkas; });
+  semua('#nama-berkas', (e) => { e.textContent = berkas; });
+  semua('[data-nilai]', (b) => b.setAttribute('aria-pressed', String(b.dataset.nilai === mode())));
   for (const k of ['jenis', 'ulp', 'prioritas', 'verifikasi']) semua('#f-' + k, (e) => { if (document.activeElement !== e) e.value = p[k] || ''; });
 });
 dash.mulai();

@@ -1,14 +1,17 @@
 // Membaca Google Sheet, lalu menyediakan data, hitungan dan filter untuk app.js.
 (() => {
-  const muat = {}, hitung = {}, gambar = {}, amati = [], mentah = {}, status = {};
-  let filter = {}, aktif = false, nomor = 0;
+  const muat = {}, hitung = {}, gambar = {}, tiket = {}, amati = [], mentah = {}, status = {};
+  let filter = {}, aktif = false, nomor = 0, berkas = '';
 
   function ambil(id) {
+    berkas = '';
+    const giliran = tiket[id] = (tiket[id] || 0) + 1;
     status[id] = status[id] === 'ok' ? 'ok' : 'loading';
     const nama = '_sheet' + (++nomor), s = document.createElement('script');
     const selesai = (ok, tabel) => {
       if (!window[nama]) return;
       window[nama] = null; clearTimeout(batas); s.remove();
+      if (tiket[id] !== giliran) return;
       if (ok) {
         mentah[id] = [tabel.cols.map((c) => c.label), ...tabel.rows.map((r) => tabel.cols.map((_, i) => r.c[i]?.v ?? ''))];
         status[id] = 'ok';
@@ -46,6 +49,12 @@
     setParams: (p) => { filter = {...filter, ...p}; jalan(); },
     resetParams: () => { filter = {}; jalan(); },
     refresh: ambil,
+    berkas: () => berkas,
+    pakaiBerkas: async (f) => {
+      const hasil = await window.bacaTemplate(f);
+      Object.keys(hasil).forEach((k) => { tiket[k] = (tiket[k] || 0) + 1; mentah[k] = hasil[k]; status[k] = 'ok'; });
+      berkas = f.name; jalan();
+    },
     data,
     mulai: () => { aktif = true; Object.keys(KONFIG.rentang).forEach(ambil); jalan(); },
   };
