@@ -11,6 +11,7 @@ Dashboard usulan anggaran operasi (AO) dan investasi (AI) distribusi tahun 2027.
 | `data.js` | Pembacaan Google Sheet |
 | `berkas.js` | Pembacaan berkas template .xlsx |
 | `assets/` | Logo |
+| `tautan.js` | Penggabungan data dari link |
 | `config.js` | ID Google Sheet dan rentang data |
 
 ## Menayangkan di GitHub Pages
@@ -36,6 +37,7 @@ Jangan mengubah nama atau susunan tab **Data Dashboard**.
 - **Usulan 2027**: pilih Usulan, Skenario, atau Optimasi (usulan dikurangi skenario).
 - **Baseline realisasi**: baseline dan realisasi AO dan AI sejak 2024, dari tab **Baseline Realisasi**.
 - Selama dashboard terbuka, data diambil ulang setiap 5 menit. Ubah lewat `menit` di `config.js`.
+- **Tarik data > Dari link Google Sheet**: menggabungkan usulan UP3 Jayapura dari sheet lain yang punya tab Usulan AI dan Usulan AO. Sheet yang aksesnya dibatasi dibaca lewat tab **Data Link** di template: link di sel B2, izin sekali di sel B4. ID yang sama diperbarui, ID baru ditambahkan, dan tidak ada yang dihapus.
 - **Tarik data**: tarik ulang dari Google Sheet, atau baca berkas template .xlsx. Berkas hanya dibaca di peramban dan tidak mengubah Google Sheet.
 
 ## Memakai Google Sheet lain

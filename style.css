@@ -86,3 +86,10 @@ main{max-width:1240px;margin:auto;padding:0 16px 48px}
 @media(min-width:601px){.ub-hin{grid-template-columns:auto minmax(0,1fr) auto auto}}
 @media(max-width:600px){.ub-zoom{display:none}}
 @media print{.ub-zoom{display:none}}
+
+.ub-list li small{display:block;font-size:13px;color:var(--color-fg-muted)}
+.ub-list li small.w{color:var(--color-warn)}
+.ub-list li a{color:inherit}
+.ub-list li .ub-btn{flex:none;align-self:center}
+.ub-link{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ub-link .ub-in{flex:1 1 220px;width:auto}

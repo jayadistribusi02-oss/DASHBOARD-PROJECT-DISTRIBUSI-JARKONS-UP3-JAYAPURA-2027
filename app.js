@@ -190,7 +190,7 @@ const semua = (s, f) => root && root.querySelectorAll(s).forEach(f);
 for (const k of ['jenis', 'ulp', 'prioritas', 'verifikasi']) semua('#f-' + k, (el) => el.addEventListener('change', () => dash.setParams({[k]: el.value})));
 semua('[data-nilai]', (b) => b.addEventListener('click', () => dash.setParams({nilai: b.dataset.nilai})));
 semua('#reset', (b) => b.addEventListener('click', () => dash.setParams({jenis: '', ulp: '', prioritas: '', verifikasi: ''})));
-semua('#muat, #tarik-sheet', (b) => b.addEventListener('click', () => ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
+semua('#muat, #tarik-sheet', (b) => b.addEventListener('click', () => dash.semua ? dash.semua() : ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
 let skala = 100;
 const tombolZoom = [...document.querySelectorAll('[data-zoom]')];
 function zoom(n) {
@@ -216,7 +216,7 @@ semua('[data-menu]', (b) => b.addEventListener('click', () => {
   menu = b.dataset.menu; tampil();
   semua(menu === 'usulan' ? '#isi [data-draw]' : `#${menu} [data-draw]`, (e) => dash.draw(e.dataset.draw));
 }));
-semua('#kembali', (b) => b.addEventListener('click', () => ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
+semua('#kembali', (b) => b.addEventListener('click', () => dash.semua ? dash.semua() : ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
 if (dash.pakaiBerkas) {
   semua('#c-berkas', (e) => { e.hidden = false; });
   semua('#berkas', (i) => i.addEventListener('change', async () => {
@@ -225,6 +225,35 @@ if (dash.pakaiBerkas) {
     try { await dash.pakaiBerkas(f); const n = dash.data('usulan').data.length; h.textContent = `Berhasil. ${id(n)} pekerjaan dibaca dari ${f.name}. Buka menu Usulan 2027 untuk melihatnya.`; }
     catch (e) { h.textContent = e.message; }
     i.value = '';
+  }));
+}
+if (dash.link) {
+  const URL_SHEET = 'https://docs.google.com/spreadsheets/d/';
+  const SALAH = {bentuk: 'Alamat ini bukan link Google Sheet. Salin dari Google Sheet lewat Bagikan > Salin link.', sudah: 'Link ini sudah ditambahkan.', kosong: 'Sheet terbaca, tetapi tidak ada usulan UP3 Jayapura di dalamnya.',
+    akses: 'Sheet ini tidak dapat dibaca karena aksesnya dibatasi. Buka template, tab Data Link, lalu ganti link di sel B2 dengan link ini dan tekan Izinkan akses di sel B4. Link lama di B2 tidak dipakai lagi.', susunan: 'Susunan sheet ini tidak dikenali. Diperlukan tab Usulan AI atau Usulan AO dengan judul kolom di baris 3.'};
+  const jamWit = (t) => new Intl.DateTimeFormat('id-ID', {timeZone: 'Asia/Jayapura', hour: '2-digit', minute: '2-digit'}).format(t);
+  dash.draw('daftar-link', (el) => {
+    el.replaceChildren();
+    dash.data('usulan'); // menghitung ulang jumlah baris baru dan berubah
+    dash.link().forEach((s) => {
+      const li = document.createElement('li'), kiri = document.createElement('div'), a = document.createElement('a'), ket = document.createElement('small');
+      a.href = URL_SHEET + s.sheet + '/edit' + (s.tetap ? '#gid=202712' : ''); a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = s.tetap ? 'Tab Data Link di template' : 'Google Sheet …' + s.sheet.slice(-6);
+      ket.textContent = s.ada ? `${id(s.ai)} AI dan ${id(s.ao)} AO dibaca pukul ${jamWit(s.jam)} WIT. ${s.baru || s.berubah ? `${id(s.berubah)} usulan diperbarui, ${id(s.baru)} ditambahkan.` : 'Sama dengan template.'}${s.galat ? ' Pembaruan terakhir gagal.' : ''}`
+        : !s.galat ? 'Sedang dibaca…' : s.tetap ? 'Belum tersambung. Buka tab ini, klik sel B4, lalu tekan Izinkan akses.' : SALAH[s.galat] || SALAH.akses;
+      if (s.galat) ket.className = 'w';
+      kiri.append(a, ket); li.append(kiri);
+      if (!s.tetap) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ub-btn'; b.textContent = 'Hapus'; b.setAttribute('aria-label', 'Hapus link ' + a.textContent); b.addEventListener('click', () => dash.hapusLink(s.sheet)); li.append(b); }
+      el.append(li);
+    });
+  });
+  semua('#f-link', (f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const i = document.getElementById('link'), h = document.getElementById('hasil-link'), b = f.querySelector('button');
+    h.textContent = 'Membaca link…'; b.disabled = true;
+    try { const [ai, ao] = await dash.tambahLink(i.value); h.textContent = `Berhasil. ${id(ai)} usulan AI dan ${id(ao)} usulan AO dibaca.`; i.value = ''; }
+    catch (x) { h.textContent = SALAH[x.message] || SALAH.akses; }
+    b.disabled = false;
   }));
 }
 semua('#cari', (i) => i.addEventListener('input', () => { cari = i.value.trim().toLowerCase(); dash.draw('tabel'); dash.draw('tampil'); }));

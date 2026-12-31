@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="ub-head" id="kepala" lang="id">
@@ -128,15 +128,20 @@
       <div class="ub-card" id="c-sheet"><h2>Dari Google Sheet</h2><p class="ub-sub">Dashboard membaca template pengisian online.</p>
         <ul class="ub-list"><li><span>Usulan</span><b data-draw="s-usulan">—</b></li><li><span>Pagu 2027</span><b data-draw="s-pagu">—</b></li><li><span>Baseline Realisasi</span><b data-draw="s-baseline">—</b></li></ul>
         <div class="ub-act"><button class="ub-btn ub-main" id="tarik-sheet" type="button">Tarik data terbaru</button><a class="ub-btn" href="https://docs.google.com/spreadsheets/d/1_5AnRwGUPoTBWYupisnStklH7-ubIlcFTKwwVwONJIM/edit" target="_blank" rel="noopener">Buka template</a></div></div>
+      <div class="ub-card" id="c-link"><h2>Dari link Google Sheet</h2><p class="ub-sub">Usulan UP3 Jayapura dari link digabungkan ke dashboard: ID yang sama diperbarui, ID baru ditambahkan. Dibaca ulang otomatis setiap 5 menit.</p>
+        <ul class="ub-list" data-draw="daftar-link"></ul>
+        <form class="ub-link" id="f-link"><input class="ub-in" id="link" type="url" required placeholder="Tempel link Google Sheet" aria-label="Link Google Sheet"><button class="ub-btn ub-main" type="submit">Tambah data</button></form>
+        <p class="ub-pesan" id="hasil-link" role="status">Link yang ditambahkan di sini tersimpan di perangkat ini saja. Sheet-nya harus dibagikan sebagai "Siapa saja yang memiliki link".</p></div>
       <div class="ub-card" id="c-berkas" hidden><h2>Dari berkas template (.xlsx)</h2><p class="ub-sub">Untuk template yang diisi di Excel. Berkas dibaca di perangkat ini saja, tidak diunggah, dan tidak mengubah Google Sheet.</p>
         <input class="ub-file" id="berkas" type="file" accept=".xlsx" aria-label="Pilih berkas template"><p class="ub-pesan" id="hasil" role="status">Pilih berkas hasil unduhan template pengisian.</p></div>
     </section>
   </div>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="config.js?v=8"></script>
-<script src="berkas.js?v=8"></script>
-<script src="data.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="berkas.js?v=9"></script>
+<script src="tautan.js?v=9"></script>
+<script src="data.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
