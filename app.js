@@ -96,7 +96,7 @@ function pesan(el, t) { const p = document.createElement('p'); p.className = 'ub
 function tip(el) {
   const t = document.createElement('div'); t.className = 'ub-tip'; el.append(t);
   return {on: (node, text) => {
-    const show = (e) => { t.textContent = text; t.style.display = 'block'; const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    const show = (e) => { t.textContent = text; t.style.display = 'block'; const b = el.getBoundingClientRect(), z = b.width / el.offsetWidth || 1, x = (e.clientX - b.left) / z, y = (e.clientY - b.top) / z;
       t.style.left = Math.max(0, Math.min(x + 12, el.clientWidth - t.offsetWidth)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px'; };
     node.addEventListener('pointermove', show); node.addEventListener('pointerdown', show); node.addEventListener('pointerleave', () => { t.style.display = 'none'; });
   }};
@@ -191,6 +191,17 @@ for (const k of ['jenis', 'ulp', 'prioritas', 'verifikasi']) semua('#f-' + k, (e
 semua('[data-nilai]', (b) => b.addEventListener('click', () => dash.setParams({nilai: b.dataset.nilai})));
 semua('#reset', (b) => b.addEventListener('click', () => dash.setParams({jenis: '', ulp: '', prioritas: '', verifikasi: ''})));
 semua('#muat, #tarik-sheet', (b) => b.addEventListener('click', () => ['usulan', 'pagu', 'baseline'].forEach((k) => dash.refresh(k))));
+let skala = 100;
+const tombolZoom = [...document.querySelectorAll('[data-zoom]')];
+function zoom(n) {
+  skala = Math.min(200, Math.max(50, n || 100));
+  const isiHalaman = root && (root.closest('main') || root);
+  if (isiHalaman) isiHalaman.style.zoom = skala === 100 ? '' : skala / 100;
+  tombolZoom.forEach((b) => { const d = +b.dataset.zoom; if (d) b.disabled = d < 0 ? skala <= 50 : skala >= 200; else { b.textContent = skala + '%'; b.setAttribute('aria-label', `Ukuran ${skala}%, tekan untuk mengembalikan ke 100%`); } });
+  try { localStorage.setItem('zoom-dashboard', skala); } catch (e) { /* penyimpanan tidak tersedia */ }
+}
+tombolZoom.forEach((b) => b.addEventListener('click', () => { zoom(+b.dataset.zoom ? skala + +b.dataset.zoom : 100); dash.draw('g-bulan'); }));
+try { zoom(+localStorage.getItem('zoom-dashboard') || 100); } catch (e) { zoom(100); }
 let menu = 'usulan';
 function tampil() {
   const u = dash.data('usulan'), nol = u.status === 'ok' && !u.data.length, di = menu === 'usulan';

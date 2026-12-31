@@ -76,3 +76,13 @@ main{max-width:1240px;margin:auto;padding:0 16px 48px}
 .ub-top .ub-waktu{margin-top:4px;font-size:13px}
 .ub-top .ub-waktu.w{color:var(--color-warn)}
 @media(min-width:640px) and (max-width:1179px){.ub-kpi{grid-template-columns:repeat(3,1fr)}}
+.ub-zoom{display:inline-flex;align-items:center;border:1px solid #c9d3dd;border-radius:8px;overflow:hidden;background:#fff}
+.ub-zoom button{font:inherit;font-size:14px;font-weight:600;color:#0b2a4a;background:none;border:0;min-width:40px;height:40px;padding:0 6px;cursor:pointer}
+.ub-zoom button:nth-child(2){min-width:58px;border-inline:1px solid #c9d3dd;font-variant-numeric:tabular-nums}
+.ub-zoom button:first-child,.ub-zoom button:last-child{font-size:20px}
+.ub-zoom button:hover:not(:disabled){background:#eef3f8}
+.ub-zoom button:disabled{color:#9aa9b8;cursor:default}
+.ub-zoom button:focus-visible{outline:2px solid #0b2a4a;outline-offset:-2px}
+@media(min-width:601px){.ub-hin{grid-template-columns:auto minmax(0,1fr) auto auto}}
+@media(max-width:600px){.ub-zoom{display:none}}
+@media print{.ub-zoom{display:none}}
