@@ -220,6 +220,11 @@ semua('#cari', (i) => i.addEventListener('input', () => { cari = i.value.trim().
 dash.onData(() => {
   const p = dash.params(), berkas = dash.berkas ? dash.berkas() : '';
   tampil();
+  if (dash.waktu) semua('#waktu', (e) => {
+    const w = dash.waktu(), jam = w.jam && new Intl.DateTimeFormat('id-ID', {timeZone: 'Asia/Jayapura', hour: '2-digit', minute: '2-digit'}).format(w.jam);
+    e.hidden = !jam || !!berkas; e.classList.toggle('w', w.gagal);
+    e.textContent = !jam ? '' : w.gagal ? `Pembaruan terakhir gagal. Data yang tampil diambil pukul ${jam} WIT.` : `Terakhir diperbarui pukul ${jam} WIT. Diperbarui otomatis setiap ${w.menit} menit.`;
+  });
   semua('#dari-berkas', (e) => { e.hidden = !berkas; });
   semua('#nama-berkas', (e) => { e.textContent = berkas; });
   semua('[data-nilai]', (b) => b.setAttribute('aria-pressed', String(b.dataset.nilai === mode())));

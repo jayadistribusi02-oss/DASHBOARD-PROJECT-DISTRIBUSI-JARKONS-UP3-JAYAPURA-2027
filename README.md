@@ -35,6 +35,7 @@ Jangan mengubah nama atau susunan tab **Data Dashboard**.
 
 - **Usulan 2027**: pilih Usulan, Skenario, atau Optimasi (usulan dikurangi skenario).
 - **Baseline realisasi**: baseline dan realisasi AO dan AI sejak 2024, dari tab **Baseline Realisasi**.
+- Selama dashboard terbuka, data diambil ulang setiap 5 menit. Ubah lewat `menit` di `config.js`.
 - **Tarik data**: tarik ulang dari Google Sheet, atau baca berkas template .xlsx. Berkas hanya dibaca di peramban dan tidak mengubah Google Sheet.
 
 ## Memakai Google Sheet lain

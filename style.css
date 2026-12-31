@@ -73,3 +73,6 @@ main{max-width:1240px;margin:auto;padding:0 16px 48px}
 .ub-file{display:block;font:inherit;font-size:14px;margin:0 0 12px;max-width:100%}
 .ub-pesan{margin:0;font-size:14px;line-height:1.5}
 .ub-info{margin:0;padding:10px 14px;border-radius:var(--cds-radius,8px);border:1px solid var(--color-border-line);background:var(--color-panel);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.ub-top .ub-waktu{margin-top:4px;font-size:13px}
+.ub-top .ub-waktu.w{color:var(--color-warn)}
+@media(min-width:640px) and (max-width:1179px){.ub-kpi{grid-template-columns:repeat(3,1fr)}}
