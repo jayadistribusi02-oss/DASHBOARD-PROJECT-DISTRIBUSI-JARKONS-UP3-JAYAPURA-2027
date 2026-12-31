@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="ub-head" id="kepala" lang="id">
@@ -37,6 +37,7 @@
   <div class="ub-info" id="dari-berkas" hidden><span>Menampilkan data dari berkas <b id="nama-berkas"></b>. Hanya terlihat di perangkat ini.</span><button class="ub-btn" id="kembali" type="button">Kembali ke Google Sheet</button></div>
   <nav class="ub-nav" role="tablist" aria-label="Menu dashboard">
     <button type="button" role="tab" data-menu="usulan" aria-selected="true">Usulan 2027</button>
+    <button type="button" role="tab" data-menu="program" aria-selected="false">Program utama</button>
     <button type="button" role="tab" data-menu="baseline" aria-selected="false">Baseline realisasi</button>
     <button type="button" role="tab" data-menu="tarik" aria-selected="false">Tarik data</button>
   </nav>
@@ -112,6 +113,22 @@
     </section>
   </div>
 
+  <div class="ub" id="program" hidden>
+    <section class="ub-kpi">
+      <div class="ub-card"><span>Program utama</span><strong data-draw="pu-n">—</strong><span><span data-draw="pu-k">—</span> pekerjaan</span></div>
+      <div class="ub-card"><span>Nilai usulan</span><strong data-draw="pu-tot">—</strong><span><span data-draw="pu-ps">—</span> dari seluruh usulan</span></div>
+      <div class="ub-card"><span>Nilai skenario</span><strong data-draw="pu-sk">—</strong><span>Yang masuk skenario</span></div>
+      <div class="ub-card"><span>Nilai optimasi</span><strong data-draw="pu-op">—</strong><span>Usulan dikurangi skenario</span></div>
+    </section>
+    <section class="ub-card"><h2>Nilai per pekerjaan</h2><p class="ub-sub"><span class="ub-key"><i data-draw="w-pu1"></i>Skenario</span><span class="ub-key"><i data-draw="w-pu2"></i>Optimasi</span></p><div class="ub-ch" data-draw="g-pu"></div></section>
+    <section class="ub-card"><h2>Daftar program utama</h2><p class="ub-sub">Nama pekerjaan, volume dan nilai mengikuti tab Usulan di template.</p>
+      <div class="ub-wide"><table class="ub-tb"><thead><tr><th>No</th><th>ID</th><th>Pekerjaan</th><th>Lokasi</th><th>Volume</th><th>Prioritas</th><th class="n">Usulan (Rp)</th><th class="n">Skenario (Rp)</th><th>Keterangan</th></tr></thead><tbody data-draw="t-pu"></tbody></table></div></section>
+    <section class="ub-card" id="c-tambah-pu"><h2>Tambah data program utama</h2><p class="ub-sub">Pilih dari daftar usulan. Nama dan nilainya terisi sendiri.</p>
+      <form class="ub-fil ub-tambah" id="f-program"><label>Pekerjaan<select class="dash-select" id="pu-id" data-draw="pilih-pu"></select></label><label>Volume program<input class="ub-in" id="pu-vol" inputmode="decimal" placeholder="Semua"></label><button class="ub-btn ub-main" type="submit">Tambah program</button></form>
+      <p class="ub-pesan" id="hasil-pu" role="status">Tambahan dari sini tersimpan di perangkat ini. Agar terlihat semua orang, isi juga di tab Program Utama pada template.</p>
+      <div class="ub-act ub-act2"><span data-draw="salin-pu"><button class="ub-btn" id="salin" type="button" hidden>Salin untuk template</button></span><a class="ub-btn" href="https://docs.google.com/spreadsheets/d/1_5AnRwGUPoTBWYupisnStklH7-ubIlcFTKwwVwONJIM/edit#gid=202713" target="_blank" rel="noopener">Buka tab Program Utama</a></div></section>
+  </div>
+
   <div class="ub" id="baseline" hidden>
     <section class="ub-two">
       <div class="ub-card" id="c-blao" data-embeddable><h2>AO, baseline dan realisasi</h2><p class="ub-sub"><span class="ub-key"><i data-draw="w-bl1"></i>Baseline</span><span class="ub-key"><i data-draw="w-ao3"></i>Realisasi, dan rencana 2027</span></p><div class="ub-ch" data-draw="g-blao" data-source="baseline_ao"></div></div>
@@ -138,10 +155,10 @@
   </div>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="config.js?v=9"></script>
-<script src="berkas.js?v=9"></script>
-<script src="tautan.js?v=9"></script>
-<script src="data.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="berkas.js?v=10"></script>
+<script src="tautan.js?v=10"></script>
+<script src="data.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

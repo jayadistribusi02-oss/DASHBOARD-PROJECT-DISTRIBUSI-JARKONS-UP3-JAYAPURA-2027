@@ -23,6 +23,25 @@ dash.loader('baseline', {description: 'Membaca baseline dan realisasi AO dan AI 
   const n = (x) => Number(String(x ?? '').replace(',', '.')) || 0;
   return {columns: ['tahun', 'jenis', 'baseline', 'terkontrak', 'realisasi', 'keterangan'], rows: v.slice(1).filter((r) => n(r[0]) && r[1]).map((r) => ({tahun: n(r[0]), jenis: r[1], baseline: n(r[2]), terkontrak: n(r[3]), realisasi: n(r[4]), keterangan: r[5] || ''}))};
 }});
+dash.loader('program', {description: 'Membaca daftar program utama dari tab Program Utama.', fn: ({answer}) => {
+  const v = (answer && (answer.values || (answer.content && answer.content.values))) || [];
+  if ((v[0] || [])[1] !== 'ID Usulan') throw new Error('Kolom tab Program Utama berubah.');
+  const n = (x) => Number(String(x ?? '').replace(',', '.')) || 0;
+  return {columns: ['no', 'id', 'volume', 'keterangan'], rows: v.slice(1).filter((r) => String(r[1] ?? '').trim()).map((r) => ({no: n(r[0]), id: String(r[1]).trim(), volume: n(r[2]), keterangan: r[3] || ''}))};
+}});
+// Program yang ditambahkan lewat form, tersimpan di peramban ini sampai disalin ke template.
+const KUNCI_PROGRAM = 'program-utama';
+let programLokal = [];
+try { programLokal = (JSON.parse(localStorage.getItem(KUNCI_PROGRAM)) || []).filter((x) => x && typeof x.id === 'string'); } catch (e) { /* penyimpanan tidak tersedia */ }
+const simpanProgram = () => { try { localStorage.setItem(KUNCI_PROGRAM, JSON.stringify(programLokal)); } catch (e) { /* penyimpanan tidak tersedia */ } };
+dash.calc('program_utama', {title: 'Program utama', description: 'Daftar program utama dengan nama, volume dan nilai dari tab Usulan. Volume program yang lebih kecil dari volume usulan menghitung nilainya sebanding.', inputs: ['program', 'usulan'], fn: (program, usulan) => {
+  const ada = new Set(program.map((r) => r.id)); let no = Math.max(0, ...program.map((r) => r.no));
+  return [...program, ...programLokal.filter((r) => !ada.has(r.id)).map((r) => ({no: ++no, id: r.id, volume: +r.volume || 0, keterangan: '', lokal: true}))].map((r) => {
+    const u = usulan.find((x) => x.id === r.id); if (!u) return {...r, hilang: true, pekerjaan: 'ID tidak ditemukan di tab Usulan', ulp: '', prioritas: '', total: 0, skenario: 0};
+    const f = r.volume && u.volume ? r.volume / u.volume : 1;
+    return {...r, pekerjaan: u.pekerjaan, ulp: u.ulp, prioritas: u.prioritas, satuan: u.satuan, volUsulan: u.volume, volume: r.volume || u.volume, total: u.total * f, skenario: u.skenario * f};
+  });
+}});
 const MODE = {'': ['Usulan', 'Seluruh nilai yang diusulkan.'], skenario: ['Skenario', 'Bagian usulan yang masuk skenario, sesuai kolom Skenario (%).'], optimasi: ['Optimasi', 'Usulan dikurangi skenario, yaitu nilai yang belum masuk skenario.']};
 const mode = () => MODE[dash.params().nilai] ? dash.params().nilai || '' : '';
 const isi = (r, m) => m === 'skenario' ? r.skenario : m === 'optimasi' ? r.total - r.skenario : r.total;
@@ -171,6 +190,38 @@ dash.draw('t-bl', (el) => {
 for (const [d, k, satuan] of [['s-usulan', 'usulan', 'pekerjaan'], ['s-pagu', 'pagu', 'unit'], ['s-baseline', 'baseline', 'baris']])
   dash.draw(d, (el) => { const r = dash.data(k); el.textContent = r.status === 'ok' ? `${id(r.data.length)} ${satuan}` : r.status === 'error' ? 'gagal dimuat' : 'sedang dimuat'; });
 
+for (const [n, f] of [['pu-n', (r) => id(new Set(r.map((x) => x.no)).size)], ['pu-k', (r) => id(r.length)], ['pu-tot', (r) => rp(r.reduce((a, x) => a + x.total, 0))], ['pu-sk', (r) => rp(r.reduce((a, x) => a + x.skenario, 0))], ['pu-op', (r) => rp(r.reduce((a, x) => a + x.total - x.skenario, 0))],
+  ['pu-ps', (r) => { const t = dash.data('usulan').data.reduce((a, x) => a + x.total, 0); return t ? id(r.reduce((a, x) => a + x.total, 0) / t * 100, 1) + '%' : '—'; }]])
+  dash.draw(n, (el) => { const r = dash.data('program_utama'); el.textContent = r.status === 'ok' ? f(r.data) : '—'; });
+dash.draw('g-pu', (el) => {
+  const rows = siap(el, 'program_utama'); if (!rows) return;
+  if (!rows.length) return pesan(el, 'Belum ada program utama.');
+  batang(el, rows, Math.max(1, ...rows.map((r) => r.total)), (r) => ({label: `${r.no}. ${r.pekerjaan.split(/\s*–\s/)[0]}`, nilai: r.total, seg: [[r.skenario, AI], [r.total - r.skenario, ABU]], tip: `${r.pekerjaan}\nUsulan ${rp(r.total)}\nSkenario ${rp(r.skenario)}\nOptimasi ${rp(r.total - r.skenario)}`}));
+});
+for (const [n, c] of [['w-pu1', AI], ['w-pu2', ABU]]) dash.draw(n, (el) => { el.style.background = c; });
+dash.draw('t-pu', (el) => {
+  const r = dash.data('program_utama'); el.replaceChildren();
+  if (r.status !== 'ok' || !r.data.length) { const c = el.insertRow().insertCell(); c.colSpan = 9; c.textContent = r.status === 'error' ? 'Tab Program Utama gagal dimuat.' : r.status === 'ok' ? 'Belum ada program utama.' : 'Sedang dimuat…'; return; }
+  r.data.forEach((x) => {
+    const tr = el.insertRow(), vol = x.hilang ? '–' : x.volume !== x.volUsulan ? `${id(x.volume, 2)} dari ${id(x.volUsulan, 2)} ${x.satuan}` : `${id(x.volume, 2)} ${x.satuan}`;
+    [x.no, x.id, x.pekerjaan, x.ulp, vol, x.prioritas, id(x.total), id(x.skenario)].forEach((v, i) => { const c = tr.insertCell(); c.textContent = v; if (i > 5) c.className = 'n'; if (x.hilang && i === 2) c.className = 'w'; });
+    const c = tr.insertCell();
+    if (!x.lokal) { c.textContent = x.keterangan; return; }
+    const s = document.createElement('span'), b = document.createElement('button'); s.className = 'w'; s.textContent = 'Belum di template '; b.type = 'button'; b.className = 'ub-btn'; b.textContent = 'Hapus'; b.setAttribute('aria-label', `Hapus ${x.id} dari program utama`);
+    b.addEventListener('click', () => { programLokal = programLokal.filter((y) => y.id !== x.id); simpanProgram(); dash.gambarUlang(); });
+    c.append(s, b);
+  });
+});
+dash.draw('pilih-pu', (el) => {
+  const p = dash.data('program_utama'), sudah = new Set(p.data.map((r) => r.id));
+  const daftar = p.status === 'ok' ? dash.data('usulan').data.filter((r) => r.id && !sudah.has(r.id)) : [], tanda = daftar.map((r) => r.id + r.pekerjaan).join('|');
+  if (el.dataset.tanda === tanda) return;
+  const lama = el.value; el.dataset.tanda = tanda;
+  el.replaceChildren(new Option('Pilih pekerjaan', ''), ...daftar.map((r) => new Option(`${r.id} · ${r.pekerjaan}`, r.id)));
+  if (daftar.some((r) => r.id === lama)) el.value = lama;
+});
+dash.draw('salin-pu', (el) => { const p = dash.data('program_utama'); el.firstElementChild.hidden = !p.data.some((r) => r.lokal); });
+
 let cari = '';
 const cocok = () => dash.data('terpilih').data.filter((r) => !cari || [r.id, r.pekerjaan, r.lokasi, r.ulp, r.prk].join(' ').toLowerCase().includes(cari)).slice().sort((a, b) => b.nilai - a.nilai);
 const BATAS = 200;
@@ -209,6 +260,7 @@ function tampil() {
   semua('#gagal', (e) => { e.hidden = !di || u.status !== 'error'; });
   semua('#isi', (e) => { e.hidden = !di || nol || u.status === 'error'; });
   semua('#baseline', (e) => { e.hidden = menu !== 'baseline'; });
+  semua('#program', (e) => { e.hidden = menu !== 'program'; });
   semua('#tarik', (e) => { e.hidden = menu !== 'tarik'; });
   semua('[data-menu]', (b) => b.setAttribute('aria-selected', String(b.dataset.menu === menu)));
 }
@@ -227,6 +279,25 @@ if (dash.pakaiBerkas) {
     i.value = '';
   }));
 }
+semua('#f-program', (f) => {
+  const pilih = document.getElementById('pu-id'), vol = document.getElementById('pu-vol'), h = document.getElementById('hasil-pu');
+  const usul = () => dash.data('usulan').data.find((r) => r.id === pilih.value);
+  pilih.addEventListener('change', () => { const u = usul(); vol.value = ''; h.textContent = u ? `Volume usulan ${id(u.volume, 2)} ${u.satuan}, nilai ${rp(u.total)}. Kosongkan volume untuk memakai semuanya.` : ''; });
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const u = usul(), v = Number(vol.value.trim().replace(',', '.'));
+    if (!u) { h.textContent = 'Pilih pekerjaan dulu.'; return; }
+    if (vol.value.trim() && !(v > 0 && v <= u.volume)) { h.textContent = `Isi volume dengan angka di atas 0 sampai ${id(u.volume, 2)}.`; return; }
+    programLokal = [...programLokal.filter((x) => x.id !== u.id), {id: u.id, volume: v || 0}]; simpanProgram();
+    vol.value = ''; dash.gambarUlang(); pilih.value = '';
+    h.textContent = `${u.id} ditambahkan di perangkat ini. Agar terlihat semua orang, tekan Salin untuk template, lalu tempel di baris kosong pertama tab Program Utama.`;
+  });
+  document.getElementById('salin').addEventListener('click', async () => {
+    const x = dash.data('program_utama').data.filter((r) => r.lokal), t = x.map((r) => [r.no, r.id, r.volume !== r.volUsulan ? String(r.volume).replace('.', ',') : ''].join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(t); h.textContent = `${id(x.length)} baris disalin. Buka tab Program Utama, klik kolom No di baris kosong pertama, lalu tekan Ctrl+V.`; }
+    catch (e) { h.textContent = 'Tidak bisa menyalin otomatis. Isi ID Usulan ini di tab Program Utama: ' + x.map((r) => r.id).join(', '); }
+  });
+});
 if (dash.link) {
   const URL_SHEET = 'https://docs.google.com/spreadsheets/d/';
   const SALAH = {bentuk: 'Alamat ini bukan link Google Sheet. Salin dari Google Sheet lewat Bagikan > Salin link.', sudah: 'Link ini sudah ditambahkan.', kosong: 'Sheet terbaca, tetapi tidak ada usulan UP3 Jayapura di dalamnya.',

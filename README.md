@@ -35,6 +35,7 @@ Jangan mengubah nama atau susunan tab **Data Dashboard**.
 ## Menu
 
 - **Usulan 2027**: pilih Usulan, Skenario, atau Optimasi (usulan dikurangi skenario).
+- **Program utama**: pekerjaan pilihan dari tab **Program Utama** di template (No, ID Usulan, Volume Program). Nama dan nilai diambil dari tab Usulan. Tambahan lewat form tersimpan di peramban sampai disalin ke template.
 - **Baseline realisasi**: baseline dan realisasi AO dan AI sejak 2024, dari tab **Baseline Realisasi**.
 - Selama dashboard terbuka, data diambil ulang setiap 5 menit. Ubah lewat `menit` di `config.js`.
 - **Tarik data > Dari link Google Sheet**: menggabungkan usulan UP3 Jayapura dari sheet lain yang punya tab Usulan AI dan Usulan AO. Sheet yang aksesnya dibatasi dibaca lewat tab **Data Link** di template: link di sel B2, izin sekali di sel B4. ID yang sama diperbarui, ID baru ditambahkan, dan tidak ada yang dihapus.

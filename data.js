@@ -13,7 +13,7 @@
     berkas = '';
     const giliran = tiket[id] = (tiket[id] || 0) + 1;
     status[id] = status[id] === 'ok' ? 'ok' : 'loading';
-    tanya(KONFIG.spreadsheetId, KONFIG.tab, KONFIG.rentang[id]).then((v) => {
+    tanya(KONFIG.spreadsheetId, ...[KONFIG.rentang[id]].flatMap((r) => Array.isArray(r) ? r : [KONFIG.tab, r])).then((v) => {
       if (tiket[id] !== giliran) return;
       mentah[id] = v; status[id] = 'ok'; jam[id] = Date.now(); galat.delete(id);
     }, () => {
@@ -99,6 +99,7 @@
     setParams: (p) => { filter = {...filter, ...p}; jalan(); },
     resetParams: () => { filter = {}; jalan(); },
     refresh: ambil,
+    gambarUlang: jalan,
     semua: semuaData,
     link: () => link.map((s) => ({sheet: s.sheet, tetap: !!s.tetap, galat: s.galat || '', jam: s.jam || 0, baru: s.baru || 0, berubah: s.berubah || 0, ai: s.isi ? s.isi[0].length : 0, ao: s.isi ? s.isi[1].length : 0, ada: !!s.isi})),
     tambahLink: async (alamat) => {

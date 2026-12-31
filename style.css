@@ -93,3 +93,10 @@ main{max-width:1240px;margin:auto;padding:0 16px 48px}
 .ub-list li .ub-btn{flex:none;align-self:center}
 .ub-link{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .ub-link .ub-in{flex:1 1 220px;width:auto}
+.ub-tambah{margin-bottom:12px}
+.ub-tambah label:first-child{flex:4 1 280px;max-width:none}
+.ub-tambah .ub-in{width:100%}
+.ub-act2{margin-top:12px}
+.ub-nav button{flex:none}
+#program td:nth-child(2),#program td:nth-child(5){white-space:nowrap}
+.ub-act2 span:not(:has(button:not([hidden]))){display:none}
